@@ -1,5 +1,8 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import { getIncidents } from './tools/newrelic/incidents';
+import { getAlertPolicies } from './tools/newrelic/alerts';
+import { getErrors } from './tools/newrelic/errors';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { newRelicMcpServer } from './mcp/newrelic.server';
 import * as dotenv from 'dotenv';
@@ -39,6 +42,11 @@ app.get('/health', (_req: Request, res: Response) => {
   });
 });
 
+app.use((req, res, next) => {
+  res.setHeader('ngrok-skip-browser-warning', 'true');
+  next();
+});
+
 // ── Ask endpoint ─────────────────────────────────────────────────
 app.post('/ask', async (req: Request, res: Response) => {
   const { query } = req.body;
@@ -52,6 +60,48 @@ app.post('/ask', async (req: Request, res: Response) => {
     const { runAgent } = await import('./agent');
     const response = await runAgent(query);
     res.json({ success: true, data: response });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+
+app.get('/incidents', async (req: Request, res: Response) => {
+  try {
+    const { priority, state, limit } = req.query;
+    const data = await getIncidents({
+      priority: priority as any,
+      state: state as any,
+      limit: limit ? parseInt(limit as string) : 10,
+    });
+    res.json({ success: true, data });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/alerts', async (req: Request, res: Response) => {
+  try {
+    const { policyName, limit } = req.query;
+    const data = await getAlertPolicies({
+      policyName: policyName as string,
+      limit: limit ? parseInt(limit as string) : 10,
+    });
+    res.json({ success: true, data });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/errors', async (req: Request, res: Response) => {
+  try {
+    const { entityName, since, limit } = req.query;
+    const data = await getErrors({
+      entityName: entityName as string,
+      since: since as string,
+      limit: limit ? parseInt(limit as string) : 10,
+    });
+    res.json({ success: true, data });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
   }
