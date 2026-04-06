@@ -1,0 +1,16 @@
+{
+  "name": "agent-orchestration",
+  "version": "1.0.0",
+  "description": "Multi-agent observability platform",
+  "private": true,
+  "workspaces": [
+    "agent-backend",
+    "agent-frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=agent-backend",
+    "dev:frontend": "npm run dev --workspace=agent-frontend",
+    "build": "npm run build --workspaces",
+    "start:backend": "npm run start --workspace=agent-backend"
+  }
+}

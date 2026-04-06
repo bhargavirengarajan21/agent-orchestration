@@ -1,0 +1,28 @@
+{
+  "name": "agent-backend",
+  "version": "1.0.0",
+  "description": "NewRelic agent backend with MCP server",
+  "main": "dist/index.js",
+  "scripts": {
+  "dev": "tsx --max-old-space-size=4096 src/index.ts",
+  "build": "node --max-old-space-size=4096 tsc",
+  "start": "node dist/index.js"
+},
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.82.0",
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "axios": "^1.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^4.18.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.19.39",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
